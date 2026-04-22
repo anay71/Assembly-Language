@@ -1,0 +1,3 @@
+3.	Write an assembly program that a) takes three lowercase letters from the user, b) print them in uppercase letters.
+Example: ENTER THREE LETTERS IN UPPERCASE: def
+                 THE OUTPUTS IN LOWERCASE ARE: DEF
