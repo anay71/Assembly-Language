@@ -1,0 +1,82 @@
+CoA LAB LECTURE 07 Q2
+
+(Q) Take an input character from user. Check it for number and find whether it is odd or even using TEST instruction.  ??????????????????????????????????????????????????
+
+
+
+
+
+
+
+
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+    PROMPT  DB 'Enter a digit (0-9): $'
+    NEWLINE DB 0DH, 0AH, '$'
+    ODD_MSG DB 'Odd!$'
+    EVEN_MSG DB 'Even!$'
+    ERRMSG  DB 'Not a digit!$'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; --- Print prompt ---
+    MOV AH, 9
+    LEA DX, PROMPT
+    INT 21H
+
+    ; --- Read character ---
+    MOV AH, 1
+    INT 21H
+    MOV BL, AL
+
+    ; --- Print newline ---
+    MOV AH, 9
+    LEA DX, NEWLINE
+    INT 21H
+
+    ; --- Check if digit (0-9): 30H to 39H ---
+    CMP BL, 30H         ; compare with '0'
+    JB  NOT_DIGIT       ; below '0' — not a digit
+    CMP BL, 39H         ; compare with '9'
+    JA  NOT_DIGIT       ; above '9' — not a digit
+
+    ; --- Convert ASCII to actual number ---
+    ; '0'=30H, '1'=31H ... '9'=39H
+    ; subtract 30H to get real value 0-9
+    SUB BL, 30H
+
+    ; --- TEST checks odd/even ---
+    ; TEST with 00000001B checks bit 0 (LSB)
+    ; odd numbers have bit 0 = 1
+    ; even numbers have bit 0 = 0
+    TEST BL, 00000001B
+    JNZ  IS_ODD         ; bit 0 is 1 — odd
+    JZ   IS_EVEN        ; bit 0 is 0 — even
+
+IS_ODD:
+    MOV AH, 9
+    LEA DX, ODD_MSG
+    INT 21H
+    JMP EXIT
+
+IS_EVEN:
+    MOV AH, 9
+    LEA DX, EVEN_MSG
+    INT 21H
+    JMP EXIT
+
+NOT_DIGIT:
+    MOV AH, 9
+    LEA DX, ERRMSG
+    INT 21H
+
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN

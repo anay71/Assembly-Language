@@ -1,0 +1,87 @@
+CoA LAB LECTURE 07 Q1 
+
+(Q) Take an input character from user. Check it for letter and convert upper to lower or lower to upper using logical instructions.??????????????????????????????????????????????????
+
+
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+    PROMPT  DB 'Enter a character: $'
+    NEWLINE DB 0DH, 0AH, '$'
+    UPPER   DB 'Converted to Lowercase: $'
+    LOWER   DB 'Converted to Uppercase: $'
+    ERRMSG  DB 'Not a letter!$'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; --- Print prompt ---
+    MOV AH, 9
+    LEA DX, PROMPT
+    INT 21H
+
+    ; --- Read character ---
+    MOV AH, 1
+    INT 21H
+    MOV BL, AL          ; save character in BL
+
+    ; --- Print newline ---
+    MOV AH, 9
+    LEA DX, NEWLINE
+    INT 21H
+
+    ; --- Check if uppercase (A-Z): 41H to 5AH ---
+    CMP BL, 41H         ; compare with 'A'
+    JB  NOT_LETTER      ; below 'A' — not a letter
+    CMP BL, 5AH         ; compare with 'Z'
+    JBE IS_UPPER        ; between A-Z — it's uppercase
+
+    ; --- Check if lowercase (a-z): 61H to 7AH ---
+    CMP BL, 61H         ; compare with 'a'
+    JB  NOT_LETTER      ; between Z and a — not a letter
+    CMP BL, 7AH         ; compare with 'z'
+    JBE IS_LOWER        ; between a-z — it's lowercase
+
+    JMP NOT_LETTER
+
+IS_UPPER:
+    ; --- Convert uppercase to lowercase ---
+    ; OR with 00100000B sets bit 5 ? adds 32
+    OR  BL, 00100000B
+
+    MOV AH, 9
+    LEA DX, UPPER
+    INT 21H
+
+    MOV AH, 2
+    MOV DL, BL
+    INT 21H
+    JMP EXIT
+
+IS_LOWER:
+    ; --- Convert lowercase to uppercase ---
+    ; AND with 11011111B clears bit 5 ? subtracts 32
+    AND BL, 0DFh
+
+    MOV AH, 9
+    LEA DX, LOWER
+    INT 21H
+
+    MOV AH, 2
+    MOV DL, BL
+    INT 21H
+    JMP EXIT
+
+NOT_LETTER:
+    MOV AH, 9
+    LEA DX, ERRMSG
+    INT 21H
+
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN

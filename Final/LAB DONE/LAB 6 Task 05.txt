@@ -1,0 +1,64 @@
+LAB 6 Task 05
+
+
+
+
+
+
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+    PROMPT  DB '?$'
+    NEWLINE DB 0DH, 0AH, '$'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; --- Print "?" ---
+    MOV AH, 9
+    LEA DX, PROMPT
+    INT 21H
+
+    ; --- Read first character into BL ---
+    MOV AH, 1
+    INT 21H
+    MOV BL, AL          ; save first letter in BL
+
+    ; --- Read second character into BH ---
+    MOV AH, 1
+    INT 21H
+    MOV BH, AL          ; save second letter in BH
+
+    ; --- Print newline ---
+    MOV AH, 9
+    LEA DX, NEWLINE
+    INT 21H
+
+    ; --- Compare and swap if needed ---
+    CMP BL, BH          ; is first letter > second?
+    JG  SWAP            ; if yes, swap so smaller prints first
+    JMP PRINT
+
+SWAP:
+    XCHG BL, BH         ; swap the two letters
+
+PRINT:kh
+    ; --- Print first (smaller) letter ---
+    MOV AH, 2
+    MOV DL, BL
+    INT 21H
+
+    ; --- Print second (larger) letter ---
+    MOV AH, 2
+    MOV DL, BH
+    INT 21H
+
+    ; --- Exit ---
+    MOV AH, 4CH
+    INT 21H
+
+MAIN ENDP
+END MAIN
